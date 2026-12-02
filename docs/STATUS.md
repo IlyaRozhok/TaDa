@@ -269,6 +269,20 @@ decisions) is recorded HERE, briefly, with a date.
 
 ## Open follow-ups (recorded, not scheduled)
 
+- **Preferences autosave, after the area/smoker fix** (added 2026-12-02,
+  SCRUM-180/184).
+  - `transformFormDataForApi` must only write keys the caller passed:
+    autosave sends one field at a time, and an unconditional write clears
+    the saved value on every other field's save. `smoker` and
+    `flexible_budget` did this (fixed); every other field is guarded.
+  - `preferences.min/max_square_meters` are `int`; the DTO now rounds the
+    wizard's two-decimal m² to whole meters. A reload can therefore show the
+    sq ft value a few feet off what was typed (500 → 495). Making the
+    columns `numeric` removes the drift but is a schema change on a live
+    table (and needs a numeric transformer, or the API returns strings).
+  - The area inputs take whole square feet (digits only): "52,5" becomes
+    525 sq ft. The SCRUM-180 ticket assumed m² input with a decimal.
+
 - **Stage boot crash of 2026-10-12, and the prod deploy step** (added
   2026-10-12). Stage crash-looped on boot after its `/opt/tada/.env` stopped
   saying `NODE_ENV=production`: the logger then chose the `pino-pretty`
@@ -282,6 +296,16 @@ decisions) is recorded HERE, briefly, with a date.
   - The **production** deploy step still has the old blind spot (a boot crash
     reads as a migration failure). Give it the same container check; it was
     left alone to avoid editing the prod deploy during an incident.
+
+- **Admin booking requests, after the lean table** (added 2026-11-04).
+  - `PATCH /booking-requests/:id/status` still answers with the full tenant
+    row (`updateStatus` loads the relation); only `GET /booking-requests` was
+    narrowed. `GET /booking-requests/me` does too, but that is the tenant's own
+    row.
+  - No pagination or search yet: the list is the whole table.
+  - The frontend has no UI to propose or confirm a viewing; the API exists.
+  - `shared/lib/bookingStatus.ts` mirrors the backend's transition rules; change
+    them together.
 
 - **Match weights, after the bedroom reweighting** (added 2026-11-04).
   `bedrooms` 25, `propertyType` 4 (defaults now sum to 115); bedrooms score by

@@ -236,8 +236,12 @@ export function transformFormDataForApi(
     apiData.children_count = serializedChildrenCount;
   }
 
-  // flexible_budget: derive from existing "Flexible" (move_in_flexibility)
-  apiData.flexible_budget = formData.move_in_flexibility === "flexible";
+  // flexible_budget: derive from existing "Flexible" (move_in_flexibility).
+  // Only when the UI field is present — single-field autosave would otherwise
+  // send false for every other field and clear the saved answer.
+  if (formData.move_in_flexibility !== undefined) {
+    apiData.flexible_budget = formData.move_in_flexibility === "flexible";
+  }
 
   // Transform rooms_preferences to bedrooms array
   if (formData.rooms_preferences !== undefined) {
@@ -390,23 +394,21 @@ export function transformFormDataForApi(
   // Smoker normalization (UI string -> backend string)
   // UI: "smoker" -> Backend: "yes"
   // UI: "non-smoker" -> Backend: "no"
-  // UI: empty/null -> Backend: null
-  if (
-    formData.smoker !== undefined &&
-    formData.smoker !== null &&
-    formData.smoker !== ""
-  ) {
+  // UI: empty/null -> Backend: null (explicit clear)
+  // Absent (undefined) -> key left out. Autosave sends one field at a time,
+  // and writing null here for an absent key cleared the saved answer on
+  // every later autosave of any other field.
+  if (formData.smoker !== undefined) {
     if (formData.smoker === "smoker") {
       apiData.smoker = "yes";
     } else if (formData.smoker === "non-smoker") {
       apiData.smoker = "no";
+    } else if (formData.smoker === null || formData.smoker === "") {
+      apiData.smoker = null as unknown as PreferencesFormData["smoker"];
     } else {
       // If it's already a backend value, pass it through
       apiData.smoker = formData.smoker;
     }
-  } else {
-    // Empty/null value - set to null for backend
-    apiData.smoker = null as unknown as PreferencesFormData["smoker"];
   }
 
   // Normalize numeric fields: min/max price, min/max square meters
