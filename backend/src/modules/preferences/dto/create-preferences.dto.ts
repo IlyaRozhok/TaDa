@@ -30,6 +30,17 @@ import {
 } from "@/common/constants/vocabulary";
 import { Pet, PetType, PetSize } from "../../../entities/building.entity";
 
+/**
+ * The wizard collects area in square feet and converts it to square meters
+ * with two decimals (500 sq ft -> 46.45 m²), while the column is an integer.
+ * Round to a whole square meter instead of rejecting the request: a 400 here
+ * failed every autosave that carried the area field.
+ */
+const roundSquareMeters = ({ value }: { value: unknown }): unknown =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.round(value)
+    : value;
+
 // Pet DTO matching Property.pets structure
 class PetDto implements Pet {
   @IsString()
@@ -304,6 +315,7 @@ export class CreatePreferencesDto {
   })
   @IsOptional()
   @Type(() => Number)
+  @Transform(roundSquareMeters)
   @IsInt()
   @Min(0)
   min_square_meters?: number;
@@ -314,6 +326,7 @@ export class CreatePreferencesDto {
   })
   @IsOptional()
   @Type(() => Number)
+  @Transform(roundSquareMeters)
   @IsInt()
   @Min(0)
   max_square_meters?: number;

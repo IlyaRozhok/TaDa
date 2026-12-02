@@ -269,6 +269,20 @@ decisions) is recorded HERE, briefly, with a date.
 
 ## Open follow-ups (recorded, not scheduled)
 
+- **Preferences autosave, after the area/smoker fix** (added 2026-12-02,
+  SCRUM-180/184).
+  - `transformFormDataForApi` still writes `flexible_budget` unconditionally
+    (`move_in_flexibility === "flexible"`), so every single-field autosave
+    sends `flexible_budget: false` — the same clobbering that cleared
+    `smoker`. Scan the rest of the transform for the same pattern.
+  - `preferences.min/max_square_meters` are `int`; the DTO now rounds the
+    wizard's two-decimal m² to whole meters. A reload can therefore show the
+    sq ft value a few feet off what was typed (500 → 495). Making the
+    columns `numeric` removes the drift but is a schema change on a live
+    table (and needs a numeric transformer, or the API returns strings).
+  - The area inputs take whole square feet (digits only): "52,5" becomes
+    525 sq ft. The SCRUM-180 ticket assumed m² input with a decimal.
+
 - **Stage boot crash of 2026-10-12, and the prod deploy step** (added
   2026-10-12). Stage crash-looped on boot after its `/opt/tada/.env` stopped
   saying `NODE_ENV=production`: the logger then chose the `pino-pretty`
