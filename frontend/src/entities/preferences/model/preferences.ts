@@ -236,8 +236,12 @@ export function transformFormDataForApi(
     apiData.children_count = serializedChildrenCount;
   }
 
-  // flexible_budget: derive from existing "Flexible" (move_in_flexibility)
-  apiData.flexible_budget = formData.move_in_flexibility === "flexible";
+  // flexible_budget: derive from existing "Flexible" (move_in_flexibility).
+  // Only when the UI field is present — single-field autosave would otherwise
+  // send false for every other field and clear the saved answer.
+  if (formData.move_in_flexibility !== undefined) {
+    apiData.flexible_budget = formData.move_in_flexibility === "flexible";
+  }
 
   // Transform rooms_preferences to bedrooms array
   if (formData.rooms_preferences !== undefined) {

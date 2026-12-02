@@ -271,10 +271,10 @@ decisions) is recorded HERE, briefly, with a date.
 
 - **Preferences autosave, after the area/smoker fix** (added 2026-12-02,
   SCRUM-180/184).
-  - `transformFormDataForApi` still writes `flexible_budget` unconditionally
-    (`move_in_flexibility === "flexible"`), so every single-field autosave
-    sends `flexible_budget: false` — the same clobbering that cleared
-    `smoker`. Scan the rest of the transform for the same pattern.
+  - `transformFormDataForApi` must only write keys the caller passed:
+    autosave sends one field at a time, and an unconditional write clears
+    the saved value on every other field's save. `smoker` and
+    `flexible_budget` did this (fixed); every other field is guarded.
   - `preferences.min/max_square_meters` are `int`; the DTO now rounds the
     wizard's two-decimal m² to whole meters. A reload can therefore show the
     sq ft value a few feet off what was typed (500 → 495). Making the

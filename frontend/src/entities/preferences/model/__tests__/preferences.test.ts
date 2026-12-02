@@ -37,3 +37,27 @@ describe("transformFormDataForApi — smoker", () => {
     expect(single({ smoker: form.smoker }).smoker).toBe("no");
   });
 });
+
+describe("transformFormDataForApi — flexible_budget", () => {
+  it("derives flexible_budget from the flexibility toggle", () => {
+    expect(
+      single({ move_in_flexibility: "flexible" }).flexible_budget,
+    ).toBe(true);
+    expect(single({ move_in_flexibility: "" }).flexible_budget).toBe(false);
+  });
+
+  it("leaves flexible_budget out when the toggle is absent (single-field autosave)", () => {
+    const payload = single({ additional_info: "Quiet, works from home" });
+
+    expect(payload).not.toHaveProperty("flexible_budget");
+  });
+
+  it("round-trips a flexible budget through load and save", () => {
+    const form = transformApiDataForForm({ flexible_budget: true });
+
+    expect(form.move_in_flexibility).toBe("flexible");
+    expect(
+      single({ move_in_flexibility: form.move_in_flexibility }).flexible_budget,
+    ).toBe(true);
+  });
+});
